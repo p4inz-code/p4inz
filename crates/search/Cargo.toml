@@ -17,5 +17,5 @@ time = "0.3.45"
 uuid = "1.24.1"
 
 [dev-dependencies]
-p4inz-database = { path = "../database" }
+p4inz-database = { version = "0.1.0", path = "../database" }
 tokio = { version = "1.53.1", features = ["macros", "rt"] }

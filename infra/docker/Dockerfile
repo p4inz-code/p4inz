@@ -21,19 +21,20 @@
 # chosen deliberately; revisit if real build times become a problem.
 
 FROM rust:1.85-slim-bookworm AS builder
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends pkg-config libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /build
 
 COPY . .
 RUN cargo build --release -p p4inz -p p4inz-worker
 
-# Every dependency in this workspace uses rustls (`reqwest`'s
-# "rustls-tls" feature, serenity's "rustls_backend"), never OpenSSL — see
-# crates/ai/Cargo.toml, crates/infrastructure/Cargo.toml,
-# crates/discord/Cargo.toml — so the runtime image needs no TLS library
-# beyond what's statically linked into the binary itself.
+# The Discord connection (serenity's "native_tls_backend", see
+# crates/discord/Cargo.toml) uses OpenSSL, so the runtime image needs
+# libssl3. Everything else uses rustls, which is linked into the binary.
 FROM debian:bookworm-slim AS runtime-base
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates curl \
+    && apt-get install -y --no-install-recommends ca-certificates curl libssl3 \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --home /app --shell /usr/sbin/nologin p4inz
 WORKDIR /app
