@@ -4,6 +4,17 @@ version = 2
 [licenses]
 version = 2
 confidence-threshold = 0.8
+# Permissive licences only. A dependency under any other licence fails the
+# check until somebody has read that licence and added it here.
+allow = [
+    "Apache-2.0",
+    "BSD-3-Clause",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+]
 
 [bans]
 multiple-versions = "warn"

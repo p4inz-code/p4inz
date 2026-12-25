@@ -92,7 +92,8 @@ mod tests {
         Project::new(
             ProjectId::new(),
             ProjectName::parse("P4inz").unwrap(),
-            ProjectDescription::parse("P4inz Interactive Labs' community intelligence bot").unwrap(),
+            ProjectDescription::parse("P4inz Interactive Labs' community intelligence bot")
+                .unwrap(),
             ProjectStatus::parse("active").unwrap(),
             Some(Link::parse("https://github.com/p4inz-code/p4inz").unwrap()),
             None,
@@ -108,7 +109,10 @@ mod tests {
     fn constructs_with_valid_fields() {
         let project = valid_project();
         assert_eq!(project.name().as_str(), "P4inz");
-        assert_eq!(project.description().as_str(), "P4inz Interactive Labs' community intelligence bot");
+        assert_eq!(
+            project.description().as_str(),
+            "P4inz Interactive Labs' community intelligence bot"
+        );
         assert_eq!(project.status().as_str(), "active");
         assert_eq!(project.technologies().len(), 2);
         assert!(project.repository().is_some());

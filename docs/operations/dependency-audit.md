@@ -6,24 +6,27 @@ against the actual resolved lockfiles in this repository.
 
 ## Rust (`cargo audit`)
 
-314 crate dependencies scanned. **5 advisories, 1 unmaintained warning**
-all in transitive dependencies, none in this workspace's own crates, and
+314 crate dependencies scanned. **1 advisory, 1 unmaintained warning**
+both in transitive dependencies, none in this workspace's own crates, and
 none currently fixable without an upstream release this project doesn't
 control:
 
 | Crate | Advisory | Via | Fixable here? |
 |---|---|---|---|
 | `rsa` 0.9.10 | [RUSTSEC-2023-0071](https://rustsec.org/advisories/RUSTSEC-2023-0071) — Marvin Attack timing side-channel, medium (5.9) | `sqlx-mysql` (a dependency of `sqlx-macros-core` regardless of which backend feature is enabled, this workspace only ever enables sqlx's `postgres` feature; the MySQL backend, and therefore any code path that would use `rsa`, is never actually compiled into anything this project executes) | No, the advisory itself states "No fixed upgrade is available." |
-| `rustls-webpki` 0.102.8 | [RUSTSEC-2026-0049](https://rustsec.org/advisories/RUSTSEC-2026-0049), [-0098](https://rustsec.org/advisories/RUSTSEC-2026-0098), [-0099](https://rustsec.org/advisories/RUSTSEC-2026-0099), [-0104](https://rustsec.org/advisories/RUSTSEC-2026-0104), certificate-validation logic bugs | `serenity` 0.12.5 (the pinned, latest available version) → `tokio-tungstenite` 0.21.0 → `rustls` 0.22.4 → `rustls-webpki` 0.102.8 | No — 0.12.5 is the latest published `serenity`; the fix requires `serenity` itself to move to a `tokio-tungstenite`/`rustls` combination using `rustls-webpki` >=0.103.10, which is an upstream `serenity` change, not something adjustable from this repo's `Cargo.toml`. |
 | `paste` 1.0.15 | Unmaintained ([RUSTSEC-2024-0436](https://rustsec.org/advisories/RUSTSEC-2024-0436)), not a vulnerability | `utoipa-axum` → `p4inz-api` | No direct replacement without dropping generated OpenAPI docs (Milestone 38), a deliberate architectural choice, not something to abandon over an unmaintained transitive proc-macro helper. |
 
-**Verified**: `cargo tree -i` confirms each path above; none of these
-three crates are reachable from code this workspace actually calls
-(`rsa`/`sqlx-mysql` because only the `postgres` sqlx feature is enabled
-anywhere in this workspace; `rustls-webpki`'s vulnerable certificate
-paths are exercised only by whatever TLS connections `serenity`'s
-gateway/HTTP client make, which is an accepted, documented dependency of
-using Discord's own infrastructure at all).
+**Verified**: `cargo tree -i` confirms each path above; `rsa` is not
+reachable from code this workspace calls, because only the `postgres`
+sqlx feature is enabled anywhere in it.
+
+**Fixed on 2026-12-25**: `serenity` 0.12.5 brought in `rustls-webpki`
+0.102.8 through its `rustls_backend` feature (RUSTSEC-2026-0049, -0098,
+-0099 and -0104). `crates/discord` now uses `native_tls_backend`, so the
+Discord connection uses the operating system's TLS (OpenSSL on Linux) and
+the old crate is gone from `Cargo.lock`. Building on Linux needs
+`pkg-config` and `libssl-dev`. The other advisories reported by
+`cargo deny check` were closed by updating `Cargo.lock`.
 
 **A separate, non-security observation**: `time` 0.3.55 (a `sqlx`
 dependency) declares it requires Rust 1.88, while this workspace's own

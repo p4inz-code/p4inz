@@ -25,6 +25,6 @@ tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 uuid = { version = "1.24.1", features = ["v4"] }
 
 [dev-dependencies]
-p4inz-config = { path = "../config" }
-p4inz-database = { path = "../database" }
+p4inz-config = { version = "0.1.0", path = "../config" }
+p4inz-database = { version = "0.1.0", path = "../database" }
 tokio = { version = "1.53.1", features = ["macros", "rt"] }
